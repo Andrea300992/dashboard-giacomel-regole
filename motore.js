@@ -1,12 +1,12 @@
 /*!
  * Dashboard Giacomel – motore grafico
- * Version 3.3.7 · build 2026-11-28
+ * Version 3.3.8 · build 2026-12-09
  * Developed by Andrea Carminati. All rights reserved.
  * Questo file disegna le dashboard: l'HTML generato contiene solo l'oggetto DASHBOARD con i dati.
  */
 (function () {
 "use strict";
-const ENGINE = { name: "Dashboard Giacomel", version: "3.3.7", build: "2026-11-28", minSkill: "6.1", author: "Andrea Carminati" };
+const ENGINE = { name: "Dashboard Giacomel", version: "3.3.8", build: "2026-12-09", minSkill: "6.1", author: "Andrea Carminati" };
 ENGINE.signature = `${ENGINE.name} engine v${ENGINE.version} (${ENGINE.build}) – Developed by ${ENGINE.author}`;
 if (window.DashboardGiacomel) return;
 window.DashboardGiacomel = Object.freeze(Object.assign({}, ENGINE));
@@ -14,14 +14,12 @@ const CSS = "*{box-sizing:border-box;margin:0;padding:0}\nhtml,body,#app{width:1
 const SRC = (document.currentScript && document.currentScript.src) || "";
 /* ===== Dashboard Giacomel – calcoli (motore 2.0) =====
    Riceve DATI (estratti dalla skill), le regole paid e le impostazioni; restituisce l'oggetto DASHBOARD. */
-/* ===== Dashboard Giacomel – calcoli (motore 2.0) =====
-   Riceve DATI (estratti dalla skill), le regole paid e le impostazioni; restituisce l'oggetto DASHBOARD. */
 var CALCOLO = (function () {
 "use strict";
 var MESI = ["", "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
 var BRAND = {
   audi: { nome: "Audi", conc: ["Lombarda", "Sesto", "Sagam", "Eurocar"], modelli: ["A1", "A3", "A4", "A5", "A6", "A7", "A8", "Q2", "Q3", "Q4 e-tron", "Q5", "Q6 e-tron", "Q7", "Q8", "e-tron GT", "TT", "R8"] },
-  cupra: { nome: "CUPRA", conc: ["Lombarda", "Eurocar", "Busto Motor Company", "Wendecar"], modelli: ["Born", "Formentor", "Leon", "Ateca", "Terramar", "Tavascan", "Raval", "Ibiza", "Arona", "Tarraco"] },
+  cupra: { nome: "CUPRA", conc: ["Lombarda", "Eurocar", "Busto Motor Company", "Wendecar"], modelli: ["Cupra Born", "Cupra Formentor", "Cupra Leon", "Cupra Ateca", "Cupra Terramar", "Cupra Tavascan", "Cupra Raval", "Born", "Formentor", "Leon", "Ateca", "Terramar", "Tavascan", "Raval", "Ibiza", "Arona", "Tarraco"] },
   seat: { nome: "SEAT", conc: ["Lombarda", "Eurocar", "Busto Motor Company", "Wendecar"], modelli: ["Ibiza", "Arona", "Leon", "Ateca", "Tarraco", "Born", "Formentor", "Terramar", "Tavascan", "Raval"] },
   skoda: { nome: "Skoda", conc: ["Rigoldi", "Autocogliati", "Autoarona", "Bossoni"], modelli: ["Fabia", "Scala", "Kamiq", "Karoq", "Kodiaq", "Octavia", "Superb", "Enyaq", "Elroq", "Epiq", "Peaq"] },
   vic: { nome: "Volkswagen Veicoli Commerciali", conc: [], modelli: ["Caddy", "Caddy Cargo", "Caddy California", "Transporter", "Multivan", "California", "Grand California", "ID. Buzz", "ID. Buzz Cargo", "Caravelle", "Crafter", "Amarok"] },
@@ -78,7 +76,7 @@ function altroMarchio(x, brand) {
   for (i = 0; i < lst.length; i++) { m = km(lst[i]); if (sl === m || sl.indexOf(m + " ") === 0) return false; }
   for (m in TUTTI) if ((sl === m || sl.indexOf(m + " ") === 0) && TUTTI[m] !== brand) return true;
   var nomi = ["audi", "cupra", "seat", "skoda", "volkswagen", "vw"];
-  for (i = 0; i < nomi.length; i++) if (sl.indexOf(nomi[i] + " ") === 0 && nomi[i] !== brand && !(brand === "volkswagen" && nomi[i] === "vw")) return true;
+  for (i = 0; i < nomi.length; i++) if (brand !== "tutti" && sl.indexOf(nomi[i] + " ") === 0 && nomi[i] !== brand && !(brand === "volkswagen" && nomi[i] === "vw")) return true;
   return false;
 }
 function cmpNome(a, b) { a = a.toLowerCase(); b = b.toLowerCase(); return a < b ? -1 : a > b ? 1 : 0; }
@@ -201,7 +199,7 @@ function costruisci(DATI, testoRegole) {
   var orgTxt = Object.keys(organiciDett).sort(function (x, y) { return organiciDett[y] - organiciDett[x] || cmpNome(x, y); }).map(function (x) { return x + " (" + organiciDett[x] + ")"; });
   var controlliOrg = { type: "controlli", title: "Controllo esclusioni paid (" + MESI[T[0]] + " – " + MeseN + ")", righe: [
     { label: "Esclusi come paid", value: paidN, detail: esclTxt.length ? esclTxt.join(" · ") : "nessuno" },
-    { label: "Contati come organici con dettaglio origine", value: Object.keys(organiciDett).reduce(function (s, x) { return s + organiciDett[x]; }, 0), detail: orgTxt.length ? orgTxt.join(" · ") : "nessuno", warn: orgTxt.length > 0 }
+    { label: "Contati come organici (dettaglio origine non paid)", value: Object.keys(organiciDett).reduce(function (s, x) { return s + organiciDett[x]; }, 0), detail: orgTxt.length ? orgTxt.join(" · ") : "nessuno", warn: orgTxt.length > 0 }
   ].concat(Object.keys(marchioX).length ? [{ label: "Esclusi: modello di un altro marchio", value: Object.keys(marchioX).reduce(function (s, x) { return s + marchioX[x]; }, 0), detail: Object.keys(marchioX).map(function (x) { return x + " (" + marchioX[x] + ")"; }).join(" · ") }] : []),
     note: "Regole paid: " + R.n + " regole lette dal file regole_paid.txt." + (R.errori.length ? " Regole scritte male e ignorate: " + R.errori.join(" · ") : "") };
   var cap3_ = { key: "organico-mese", label: "Organico – mese", title: "Lead organici – " + MeseN + " " + anno, subtitle: "Lead da fonti non a pagamento, per mese di creazione del lead.", blocks: OM.blocks.concat([controlliOrg]) };
